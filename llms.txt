@@ -1,6 +1,6 @@
 # UpLife Painting
 
-> UpLife Painting is a residential painting company based in Macomb Township, Michigan, serving homeowners throughout Macomb County and surrounding areas.
+> UpLife Painting is the public business name of UpLife Painting LLC, a locally owned and insured residential and commercial painting and drywall company based in Macomb Township, Michigan, serving Macomb County and surrounding areas.
 
 UpLife Painting provides interior painting, exterior painting, siding and trim painting and repair, drywall and minor surface repairs, and power washing. The company emphasizes preparation before painting, clean application, surface repairs, masking, and free estimates.
 
@@ -31,13 +31,18 @@ UpLife Painting is based in Macomb Township and serves Macomb County and surroun
 - Services: https://www.uplifepainting.com/services
 - Interior painting: https://www.uplifepainting.com/interior-painting
 - Exterior painting: https://www.uplifepainting.com/exterior-painting
+- Drywall repair: https://www.uplifepainting.com/drywall-repair
+- Drywall installation and finishing: https://www.uplifepainting.com/drywall-installation-finishing
+- Cabinet painting: https://www.uplifepainting.com/cabinet-painting
+- Siding painting: https://www.uplifepainting.com/siding-painting
+- Commercial painting: https://www.uplifepainting.com/commercial-painting
 - Project gallery: https://www.uplifepainting.com/gallery
 - About: https://www.uplifepainting.com/about
 - Free estimate/contact: https://www.uplifepainting.com/contact
 
 ## Business Information
 
-UpLife Painting is the painting service of UpLife Home Improvement. The company works primarily on residential properties and offers free, no-obligation estimates.
+Legal business name: UpLife Painting LLC. Public-facing name: UpLife Painting. The company offers residential and commercial painting, drywall installation and repair, and free, no-obligation estimates.
 ## Local Painting Pages
 
 - Macomb Township: https://www.uplifepainting.com/macomb-township
@@ -45,3 +50,10 @@ UpLife Painting is the painting service of UpLife Home Improvement. The company 
 - Clinton Township: https://www.uplifepainting.com/clinton-township
 - Chesterfield: https://www.uplifepainting.com/chesterfield
 - Sterling Heights: https://www.uplifepainting.com/sterling-heights
+- New Baltimore: https://www.uplifepainting.com/new-baltimore
+
+## Completed project examples
+
+- New Baltimore exterior: https://www.uplifepainting.com/projects/new-baltimore-exterior-painting
+- Black siding repaint: https://www.uplifepainting.com/projects/black-siding-repaint
+- Bathroom drywall repair and painting: https://www.uplifepainting.com/projects/bathroom-drywall-repair-painting
