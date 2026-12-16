@@ -21,6 +21,16 @@ function clean(v, cap) {
   return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, cap);
 }
 
+// Attribution uses only a site path, referrer hostname and short source labels.
+function attributionPath(v) {
+  const p = clean(v, 180);
+  return /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*\/?$/i.test(p) && !p.startsWith('//') ? p : 'unknown';
+}
+function attributionLabel(v) {
+  const p = clean(v, 80);
+  return /^[a-z0-9_.-]{1,80}$/i.test(p) ? p : 'unknown';
+}
+
 function esc(s) {
   return String(s).replace(/[<>&]/g, function (c) {
     return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
@@ -57,6 +67,10 @@ async function toSlack(url, lead) {
         { type: 'header', text: { type: 'plain_text', text: '🎨 New free-estimate request' } },
         { type: 'section', text: { type: 'mrkdwn', text: lines.join('\n') } },
         {
+          type: 'section',
+          text: { type: 'plain_text', text: 'Estimate page: ' + lead.lead_page + '\nLanding page: ' + lead.landing_page + '\nSource: ' + lead.traffic_source + ' / ' + lead.traffic_medium }
+        },
+        {
           type: 'context',
           elements: [{ type: 'mrkdwn', text: 'uplifepainting.com · ' + new Date().toLocaleString('en-US', { timeZone: 'America/Detroit' }) + ' (Detroit)' }]
         }
@@ -73,7 +87,11 @@ async function toEmail(lead) {
     ['Phone', lead.phone],
     ['Email', lead.email || '—'],
     ['City / township', lead.city],
-    ['Job type', lead.job]
+    ['Job type', lead.job],
+    ['Estimate page', lead.lead_page],
+    ['Landing page', lead.landing_page],
+    ['Traffic source', lead.traffic_source],
+    ['Traffic medium', lead.traffic_medium]
   ].map(function (p) {
     return '<tr><td style="padding:6px 16px 6px 0;color:#5A6779;font:600 13px system-ui">' + esc(p[0]) +
            '</td><td style="padding:6px 0;color:#0E1726;font:600 15px system-ui">' + esc(p[1]) + '</td></tr>';
@@ -127,6 +145,11 @@ module.exports = async function handler(req, res) {
   const lead = {};
   FIELDS.forEach(function (f) { lead[f] = clean(body[f], MAX[f]); });
 
+  lead.lead_page = attributionPath(body.lead_page);
+  lead.landing_page = attributionPath(body.landing_page);
+  lead.traffic_source = attributionLabel(body.traffic_source);
+  lead.traffic_medium = attributionLabel(body.traffic_medium);
+
   const missing = ['name', 'phone', 'city', 'job', 'details'].filter(function (f) { return !lead[f]; });
   if (missing.length) return res.status(400).json({ ok: false, code: 'missing_fields', fields: missing });
   if (lead.phone.replace(/\D/g, '').length < 7) {
@@ -136,7 +159,7 @@ module.exports = async function handler(req, res) {
   const slack = process.env.SLACK_WEBHOOK_URL;
   const email = process.env.RESEND_API_KEY && process.env.ESTIMATE_TO_EMAIL;
   if (!slack && !email) {
-    console.error('estimate: no destination configured — lead dropped:', JSON.stringify(lead));
+    console.error('estimate: no destination configured');
     return res.status(503).json({ ok: false, code: 'not_configured' });
   }
 
@@ -153,7 +176,7 @@ module.exports = async function handler(req, res) {
 
   if (!delivered.length) {
     // Never tell the visitor it went through when nothing did — the lead is the whole point.
-    console.error('estimate: ALL destinations failed — lead:', JSON.stringify(lead));
+    console.error('estimate: ALL destinations failed');
     return res.status(502).json({ ok: false, code: 'delivery_failed' });
   }
 
