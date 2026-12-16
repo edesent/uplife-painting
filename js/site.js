@@ -3,6 +3,60 @@
 (function () {
   'use strict';
 
+  /* ---- first-party estimate attribution and analytics-ready events ----
+     No tracking ID, query string, form values or personal details are sent to
+     analytics. Session-only source attribution is delivered with real leads. */
+  function publicPath() {
+    var p = location.pathname.replace(/\/index(?:\.html)?$/, '/').replace(/\.html$/, '');
+    return /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*\/?$/i.test(p) && !p.startsWith('//') ? p : 'unknown';
+  }
+  function safeLabel(v) {
+    return typeof v === 'string' && /^[a-z0-9_.-]{1,80}$/i.test(v) ? v : '';
+  }
+  function sessionAttribution() {
+    var result = { landing_page: publicPath(), traffic_source: 'direct_or_unknown', traffic_medium: 'unknown' };
+    try {
+      var stored = JSON.parse(sessionStorage.getItem('uplife_source_v1') || 'null');
+      var params = new URLSearchParams(location.search);
+      var source = safeLabel(params.get('utm_source'));
+      var medium = safeLabel(params.get('utm_medium'));
+      var ref = document.referrer ? new URL(document.referrer) : null;
+      var external = ref && ref.hostname.replace(/^www\./, '') !== location.hostname.replace(/^www\./, '');
+      if (source || external) {
+        result.traffic_source = source || safeLabel(ref.hostname.replace(/^www\./, '')) || 'unknown';
+        result.traffic_medium = medium || (external && /(^|\.)google\.[a-z.]+$/i.test(ref.hostname) ? 'organic_or_referral' : 'referral');
+      } else if (stored && typeof stored.landing_page === 'string') {
+        result = stored;
+      }
+      sessionStorage.setItem('uplife_source_v1', JSON.stringify(result));
+    } catch (err) { /* Attribution never blocks an estimate or navigation. */ }
+    return result;
+  }
+  var attribution = sessionAttribution();
+  function leadEvent(name) {
+    try {
+      var params = { lead_page: publicPath() };
+      if (typeof window.gtag === 'function') window.gtag('event', name, params);
+      else {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: name, lead_page: params.lead_page });
+      }
+    } catch (err) { /* Analytics must never interfere with contact actions. */ }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (/^tel:/i.test(href)) leadEvent('phone_click');
+    else if (/^sms:/i.test(href)) leadEvent('sms_click');
+    else {
+      try {
+        var url = new URL(href, location.href);
+        if (url.hostname === 'calendar.app.google' || url.hostname === 'calendar.google.com') leadEvent('booking_click');
+      } catch (err) {}
+    }
+  });
+
   /* ---- mobile nav ---- */
   var burger = document.querySelector('.burger');
   var nav = document.querySelector('.nav');
@@ -17,6 +71,13 @@
 
     burger.addEventListener('click', function () {
       setMenuOpen(!nav.classList.contains('nav--open'));
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && nav.classList.contains('nav--open')) { setMenuOpen(false); burger.focus(); }
+    });
+    nav.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setMenuOpen(false);
     });
 
     document.addEventListener('click', function (event) {
@@ -37,8 +98,8 @@
         entries.forEach(function (e) {
           if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
         });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-      targets.forEach(function (el) { io.observe(el); });
+      }, { rootMargin: '0px', threshold: 0.01 });
+      targets.forEach(function (el) { el.classList.add('is-observed'); io.observe(el); });
     }
   }
 
@@ -130,6 +191,10 @@
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = v; });
       data.elapsed = Date.now() - shown;
+      data.lead_page = publicPath();
+      data.landing_page = attribution.landing_page;
+      data.traffic_source = attribution.traffic_source;
+      data.traffic_medium = attribution.traffic_medium;
 
       if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
 
@@ -142,7 +207,13 @@
           return { ok: r.ok, status: r.status, body: j };
         });
       }).then(function (r) {
-        if (r.ok && r.body.ok) { wrap.classList.add('is-sent'); return; }
+        if (r.ok && r.body.ok) {
+          if (Array.isArray(r.body.delivered) && r.body.delivered.length) leadEvent('generate_lead');
+          wrap.classList.add('is-sent');
+          var confirmation = wrap.querySelector('.form__ok');
+          if (confirmation) { confirmation.setAttribute('tabindex', '-1'); confirmation.focus(); }
+          return;
+        }
         fail(
           r.body.code === 'not_configured' || r.status === 503
             ? 'This form is not taking messages just yet. Please call or text 586-356-3663 and we will get straight back to you.'
