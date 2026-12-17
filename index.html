@@ -271,6 +271,17 @@ main .card__body p strong,main .lead strong,main .cta p strong{font-weight:700}
 </style>
 <style>
   .hero--home{background:linear-gradient(90deg,rgba(6,26,48,.94),rgba(6,26,48,.82)),url("/images/exterior-after-front.jpg") center / cover no-repeat #061a30}
+  /* Decorative video: preserve the existing hero layout and photo fallback. */
+  .hero--home{isolation:isolate}
+  .hero--home .hero-bg-motion{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0}
+  .hero--home .hero-bg-motion.is-playing{opacity:1}
+  .hero-bg-motion video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
+  .hero-bg-motion::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,26,48,.86),rgba(6,26,48,.72))}
+  .hero--home .hero__grid{position:relative;z-index:2}
+  .hero-motion-toggle{position:absolute;z-index:3;right:12px;bottom:10px;padding:5px 9px;border:1px solid rgba(255,255,255,.45);border-radius:5px;background:rgba(6,26,48,.8);color:#fff;font:500 12px Inter,Arial,sans-serif;cursor:pointer}
+  .hero-motion-toggle[hidden]{display:none}
+  .hero-motion-toggle:focus-visible{outline:2px solid #edc56f;outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){.hero--home .hero-bg-motion,.hero-motion-toggle{display:none!important}}
   .hero--home .hero__grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,60px);min-height:0;padding-block:clamp(32px,5vw,72px)}
   .hero--home .hero__copy{padding-bottom:0;min-width:0}
   .hero--home .h1{font-size:clamp(2rem,3.6vw,3.65rem)}
@@ -325,6 +336,38 @@ main .card__body p strong,main .lead strong,main .cta p strong{font-weight:700}
 
   <!-- ============================ HERO ============================ -->
   <section class="hero hero--home">
+    <div class="hero-bg-motion" aria-hidden="true">
+      <video muted loop playsinline preload="none" tabindex="-1" data-src="https://o3hectmev11nr3rl.public.blob.vercel-storage.com/church-uploads/jBAaWk5cV6gDV8S_2pBd-joq12F7taGK/IMG_7991-K1F66TrccjC1rYFhOZmPEvlPFwmCpE.mov"></video>
+    </div>
+    <button type="button" class="hero-motion-toggle" hidden aria-label="Pause background video">Pause background</button>
+    <script>
+      (function(){
+        var layer=document.querySelector('.hero-bg-motion');
+        var video=layer.querySelector('video');
+        var toggle=document.querySelector('.hero-motion-toggle');
+        var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+        var manuallyPaused=false;
+        function fallback(){layer.classList.remove('is-playing');toggle.hidden=true;}
+        function start(){
+          if(reduced.matches || (navigator.connection && navigator.connection.saveData)) return;
+          video.muted=true;
+          if(!video.getAttribute('src')) video.src=video.dataset.src;
+          var attempt=video.play();
+          if(attempt && attempt.catch) attempt.catch(fallback);
+        }
+        video.addEventListener('playing',function(){layer.classList.add('is-playing');toggle.hidden=false;toggle.textContent='Pause background';toggle.setAttribute('aria-label','Pause background video');});
+        video.addEventListener('error',fallback);
+        toggle.addEventListener('click',function(){
+          if(video.paused){manuallyPaused=false;start();}
+          else{manuallyPaused=true;video.pause();toggle.textContent='Play background';toggle.setAttribute('aria-label','Play background video');}
+        });
+        function preferenceChanged(){if(reduced.matches){video.pause();fallback();}else if(!manuallyPaused)start();}
+        if(reduced.addEventListener) reduced.addEventListener('change',preferenceChanged);
+        else if(reduced.addListener) reduced.addListener(preferenceChanged);
+        if(document.readyState==='complete') start();
+        else window.addEventListener('load',start,{once:true});
+      }());
+    </script>
     <div class="hero__grid">
       <div class="hero__copy">
         <p class="eyebrow home-kicker">Locally owned &bull; Insured &bull; Free estimates</p>
