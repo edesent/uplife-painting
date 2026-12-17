@@ -68,7 +68,7 @@ async function toSlack(url, lead) {
         { type: 'section', text: { type: 'mrkdwn', text: lines.join('\n') } },
         {
           type: 'section',
-          text: { type: 'plain_text', text: 'Estimate page: ' + lead.lead_page + '\nLanding page: ' + lead.landing_page + '\nSource: ' + lead.traffic_source + ' / ' + lead.traffic_medium }
+          text: { type: 'plain_text', text: 'Estimate page: ' + lead.lead_page + '\nRequest started from: ' + lead.intent_page + '\nLanding page: ' + lead.landing_page + '\nSource: ' + lead.traffic_source + ' / ' + lead.traffic_medium }
         },
         {
           type: 'context',
@@ -89,6 +89,7 @@ async function toEmail(lead) {
     ['City / township', lead.city],
     ['Job type', lead.job],
     ['Estimate page', lead.lead_page],
+    ['Request started from', lead.intent_page],
     ['Landing page', lead.landing_page],
     ['Traffic source', lead.traffic_source],
     ['Traffic medium', lead.traffic_medium]
@@ -146,6 +147,7 @@ module.exports = async function handler(req, res) {
   FIELDS.forEach(function (f) { lead[f] = clean(body[f], MAX[f]); });
 
   lead.lead_page = attributionPath(body.lead_page);
+  lead.intent_page = attributionPath(body.intent_page);
   lead.landing_page = attributionPath(body.landing_page);
   lead.traffic_source = attributionLabel(body.traffic_source);
   lead.traffic_medium = attributionLabel(body.traffic_medium);
