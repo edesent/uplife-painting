@@ -61,5 +61,6 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "node scripts/optimize-photos.cjs"
 }
