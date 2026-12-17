@@ -140,7 +140,7 @@ ul{margin:0;padding:0;list-style:none}
 .burger span{display:block;width:26px;height:2.5px;background:var(--white);border-radius:2px}
 .burger span+span{margin-top:6px}
 
-@media (max-width:1040px){
+@media (max-width:1200px){
   .nav,.header__cta{display:none}
   .burger{display:block}
   .header{max-height:100dvh;overflow-y:auto}
