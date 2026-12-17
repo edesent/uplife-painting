@@ -117,7 +117,8 @@ ul{margin:0;padding:0;list-style:none}
 }
 .brand{display:flex;align-items:center;flex:none;text-decoration:none}
 .brand img{width:165px}
-.nav{margin-left:auto;display:flex;align-items:center;gap:30px}
+.nav{margin-left:auto;display:flex;align-items:center;gap:clamp(12px,1.5vw,24px)}
+.nav a{white-space:nowrap}
 .nav a{
   font-family:var(--display);font-weight:700;font-size:.85rem;letter-spacing:.09em;
   text-transform:uppercase;color:rgba(255,255,255,.82);text-decoration:none;
