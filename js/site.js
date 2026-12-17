@@ -33,6 +33,17 @@
     return result;
   }
   var attribution = sessionAttribution();
+  // Preserve the service/location page that prompted the estimate request.
+  // Session-only; store a public page path, never contact details.
+  var intentPage = '';
+  try {
+    var priorIntent = sessionStorage.getItem('uplife_estimate_intent_v1') || '';
+    if (/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*\/?$/i.test(priorIntent) && !priorIntent.startsWith('//')) intentPage = priorIntent;
+  } catch (err) {}
+  function rememberIntent(page) {
+    intentPage = page;
+    try { sessionStorage.setItem('uplife_estimate_intent_v1', page); } catch (err) {}
+  }
   function leadEvent(name) {
     try {
       var params = { lead_page: publicPath() };
@@ -52,6 +63,12 @@
     else {
       try {
         var url = new URL(href, location.href);
+        if (url.origin === location.origin && (url.hash === '#free-estimate' || url.pathname === '/contact' || url.pathname === '/contact.html')) {
+          // A homepage jump should not overwrite a more specific referring page.
+          if (publicPath() !== '/' && publicPath() !== '/contact') rememberIntent(publicPath());
+          else if (!intentPage) rememberIntent(publicPath());
+          leadEvent('estimate_click');
+        }
         if (url.hostname === 'calendar.app.google' || url.hostname === 'calendar.google.com') leadEvent('booking_click');
       } catch (err) {}
     }
@@ -192,6 +209,7 @@
       new FormData(form).forEach(function (v, k) { data[k] = v; });
       data.elapsed = Date.now() - shown;
       data.lead_page = publicPath();
+      data.intent_page = intentPage || attribution.landing_page || publicPath();
       data.landing_page = attribution.landing_page;
       data.traffic_source = attribution.traffic_source;
       data.traffic_medium = attribution.traffic_medium;
@@ -215,7 +233,9 @@
           return;
         }
         fail(
-          r.body.code === 'not_configured' || r.status === 503
+          r.body.code === 'too_fast'
+            ? 'Please review your project details, then try sending again.'
+            : r.body.code === 'not_configured' || r.status === 503
             ? 'This form is not taking messages just yet. Please call or text 586-356-3663 and we will get straight back to you.'
             : r.body.code === 'bad_phone'
               ? 'That phone number does not look right \u2014 please check it and try again.'
