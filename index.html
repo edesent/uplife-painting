@@ -322,6 +322,21 @@ main .card__body p strong,main .lead strong,main .cta p strong{font-weight:700}
   .home-owner .owner-links{font-size:1rem}
   .home-faq a{overflow-wrap:anywhere}
   @media(max-width:700px){.home-services .card__media,.home-services .card__media img{aspect-ratio:16/9}.home-services .card:has(.card__media) .card__body{padding-bottom:12px}.home-owner .owner-portrait{max-width:250px}}
+  /* Google customer reviews: accessible, responsive, no third-party embed. */
+  .home-reviews{background:#061a30;color:#fff}
+  .home-reviews .eyebrow{color:#f3d387}
+  .home-reviews .review-intro{max-width:760px;margin:0 auto 28px;text-align:center}
+  .home-reviews .review-summary{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;margin-top:14px;color:#d4dfed}
+  .home-reviews .review-stars{color:#fbbc04;letter-spacing:.12em;font-size:1.35rem;line-height:1.2}
+  .home-reviews .review-card{display:flex;flex-direction:column;gap:14px;min-width:0;background:#102941;border:1px solid #304860;border-radius:14px;padding:clamp(20px,3vw,32px)}
+  .home-reviews .review-card blockquote{margin:0;font-size:1.0625rem;line-height:1.7;color:#f2f5f9;overflow-wrap:anywhere}
+  .home-reviews .review-by{margin-top:auto;display:flex;align-items:center;gap:12px}
+  .home-reviews .review-initial{display:grid;place-items:center;flex:0 0 44px;height:44px;background:#edc56f;color:#061a30;border-radius:50%;font-weight:800}
+  .home-reviews .review-name{display:block;font-weight:700}
+  .home-reviews .review-source{display:block;font-size:.85rem;color:#c8d6e6}
+  .home-reviews .review-actions{justify-content:center;margin-top:28px}
+  .home-reviews .review-disclosure{margin-top:14px;color:#c8d6e6;text-align:center;font-size:.875rem}
+  .home-reviews .google-word{font-weight:800;letter-spacing:-.03em;color:#fff}
   .home-faq details{padding:17px 0;border-bottom:1px solid #c7cbd0}.home-faq summary{cursor:pointer;font-weight:700}.home-faq details p{margin-top:10px;line-height:1.65}
   @media(max-width:800px){.hero--home .hero__grid{grid-template-columns:minmax(0,1fr);display:grid;gap:24px;padding-block:32px}.hero--home .hero__copy{width:100%}.home-estimate .form__row{grid-template-columns:minmax(0,1fr)}.home-text-tab{display:none}}
 </style>
@@ -657,6 +672,44 @@ main .card__body p strong,main .lead strong,main .cta p strong{font-weight:700}
       </div>
     </div>
   </section>
+  <section class="section home-reviews" aria-labelledby="customer-reviews-heading" id="customer-reviews">
+    <div class="wrap">
+      <div class="review-intro stack" style="--s:12px">
+        <p class="eyebrow eyebrow--center">Real feedback from Google</p>
+        <h2 class="display h2" id="customer-reviews-heading">What our customers say</h2>
+        <div class="review-summary">
+          <span class="google-word">Google</span>
+          <span class="review-stars" aria-hidden="true">★★★★★</span>
+          <strong>5.0 out of 5</strong>
+          <span>Based on 13 Google reviews</span>
+        </div>
+      </div>
+      <div class="grid grid--2">
+        <article class="review-card">
+          <div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote>Stephen did an amazing job! Couldn’t be happier with the quality or professionalism provided. I encourage anybody that needs work done to use UpLife Painting! You will not regret it! 🙂</blockquote>
+          <div class="review-by">
+            <span class="review-initial" aria-hidden="true">JK</span>
+            <div><span class="review-name">Jimmy Kemp</span><span class="review-source">Google review &bull; <time datetime="2026-11-26">Nov 26, 2026</time></span></div>
+          </div>
+        </article>
+        <article class="review-card">
+          <div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote>Stephen and his crew went above and beyond they came in and got the job done before our deadline and gave us some pro tips along the way all around great experience will highly recommend aswell as use their services again thank you guys.</blockquote>
+          <div class="review-by">
+            <span class="review-initial" aria-hidden="true">AZ</span>
+            <div><span class="review-name">Aaron Zasada</span><span class="review-source">Google review &bull; <time datetime="2026-12-05">Dec 5, 2026</time></span></div>
+          </div>
+        </article>
+      </div>
+      <div class="btn-row review-actions">
+        <a class="btn btn--gold" href="https://maps.google.com/maps?cid=10235083228939979013" target="_blank" rel="noopener">Read All Google Reviews</a>
+        <a class="btn btn--ghost" href="#free-estimate">Get My Free Estimate</a>
+      </div>
+      <p class="review-disclosure">Selected Google reviews. Overall rating and review count as of December 17, 2026.</p>
+    </div>
+  </section>
+
   <!-- ========================= APPROACH ========================== -->
   <section class="section home-approach">
     <div class="wrap">
