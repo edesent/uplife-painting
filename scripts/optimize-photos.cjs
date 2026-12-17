@@ -32,7 +32,17 @@ async function run() {
         const out = path.join(outDir,name);
         const info = await sharp(input).rotate().resize({width:1600,height:1600,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toFile(out);
         if (info.size >= fs.statSync(input).size) { fs.unlinkSync(out); continue; }
-        optimized.set('/'+file,{url:'/images/optimized/'+name,width:info.width,height:info.height});
+        const variants = [{url:'/images/optimized/'+name,width:info.width}];
+        // Deliver a smaller image to narrow screens without reducing desktop quality.
+        for (const size of [800,1200]) {
+          try {
+            if (info.width <= size && info.height <= size) continue;
+            const variantName = name.replace('-1600.webp','-'+size+'.webp');
+            const variant = await sharp(input).rotate().resize({width:size,height:size,fit:'inside',withoutEnlargement:true}).webp({quality:80}).toFile(path.join(outDir,variantName));
+            if (!variants.some(v=>v.width===variant.width)) variants.push({url:'/images/optimized/'+variantName,width:variant.width});
+          } catch (err) { console.warn('Skipping smaller variant: '+file); }
+        }
+        optimized.set('/'+file,{url:'/images/optimized/'+name,width:info.width,height:info.height,variants});
         console.log(file+' -> '+name+' ('+info.size+' bytes)');
       } catch (err) { console.warn('Retaining original photo: '+file); }
     }
@@ -51,6 +61,10 @@ async function run() {
           if (!result) return tag;
           let updated = tag.replace(match[0],'src="'+result.url+'"');
           if (!/\bwidth=/.test(updated) && !/\bheight=/.test(updated)) updated = updated.replace(/<img\b/i,'<img width="'+result.width+'" height="'+result.height+'"');
+          if (result.variants.length > 1 && !/\bsrcset=/.test(updated)) {
+            const srcset = result.variants.sort((a,b)=>a.width-b.width).map(v=>v.url+' '+v.width+'w').join(', ');
+            updated = updated.replace(/<img\b/i,'<img srcset="'+srcset+'" sizes="(max-width: 700px) 92vw, (max-width: 1200px) 46vw, 550px"');
+          }
           return updated;
         });
         if (after !== before) fs.writeFileSync(file,after);
