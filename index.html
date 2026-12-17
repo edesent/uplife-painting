@@ -385,8 +385,22 @@ main .card__body p strong,main .lead strong,main .cta p strong{font-weight:700}
         function preferenceChanged(){if(reduced.matches){video.pause();fallback();}else if(!manuallyPaused)start();}
         if(reduced.addEventListener) reduced.addEventListener('change',preferenceChanged);
         else if(reduced.addListener) reduced.addListener(preferenceChanged);
-        if(document.readyState==='complete') start();
-        else window.addEventListener('load',start,{once:true});
+        // Save battery and decoding work while the hero is off screen.
+        var heroVisible=true, ready=document.readyState==='complete';
+        function syncPlayback(){
+          if(!ready || !heroVisible || document.hidden || manuallyPaused || reduced.matches){video.pause();return;}
+          if(video.paused) start();
+        }
+        if('IntersectionObserver' in window){
+          var visibilityObserver=new IntersectionObserver(function(entries){
+            heroVisible=entries[0].isIntersecting;
+            syncPlayback();
+          },{threshold:0});
+          visibilityObserver.observe(layer);
+        }
+        document.addEventListener('visibilitychange',syncPlayback);
+        if(ready) syncPlayback();
+        else window.addEventListener('load',function(){ready=true;syncPlayback();},{once:true});
       }());
     </script>
     <div class="hero__grid">
