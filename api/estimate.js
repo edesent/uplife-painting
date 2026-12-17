@@ -37,6 +37,16 @@ function esc(s) {
   });
 }
 
+// Flag obvious vendor pitches for review; do not discard potential customers.
+function isPossibleSolicitation(details) {
+  const text = String(details || '');
+  return /\b(?:free SEO (?:check|audit)|SEO services|search engine optimization|backlink packages?|lead generation services|plans start at|try it free|private group.{0,100}backing of painters)\b/i.test(text) ||
+    (/\b(?:ranking|rank|page 1|search engines)\b/i.test(text) && /\b(?:free audit|pricing options|case studies|I help businesses)\b/i.test(text));
+}
+function subjectPrefix(lead) {
+  return lead.possible_solicitation ? '[REVIEW: Possible solicitation] ' : '';
+}
+
 async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') {
@@ -62,9 +72,9 @@ async function toSlack(url, lead) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      text: 'New free-estimate request — ' + lead.name + ' (' + lead.city + ')',
+      text: subjectPrefix(lead) + 'New free-estimate request — ' + lead.name + ' (' + lead.city + ')',
       blocks: [
-        { type: 'header', text: { type: 'plain_text', text: '🎨 New free-estimate request' } },
+        { type: 'header', text: { type: 'plain_text', text: lead.possible_solicitation ? 'Review: Possible solicitation' : '🎨 New free-estimate request' } },
         { type: 'section', text: { type: 'mrkdwn', text: lines.join('\n') } },
         {
           type: 'section',
@@ -88,6 +98,7 @@ async function toEmail(lead) {
     ['Email', lead.email || '—'],
     ['City / township', lead.city],
     ['Job type', lead.job],
+    ['Review flag', lead.possible_solicitation ? 'Possible vendor solicitation — review before responding' : 'None'], 
     ['Estimate page', lead.lead_page],
     ['Request started from', lead.intent_page],
     ['Landing page', lead.landing_page],
@@ -122,7 +133,7 @@ async function toEmail(lead) {
       from: process.env.ESTIMATE_FROM_EMAIL || 'UpLife Painting <onboarding@resend.dev>',
       to: to,
       reply_to: lead.email || undefined,
-      subject: 'Free estimate request — ' + lead.name + ' (' + lead.city + ')',
+      subject: subjectPrefix(lead) + 'Free estimate request — ' + lead.name + ' (' + lead.city + ')',
       html: html
     })
   });
@@ -146,6 +157,7 @@ module.exports = async function handler(req, res) {
   const lead = {};
   FIELDS.forEach(function (f) { lead[f] = clean(body[f], MAX[f]); });
 
+  lead.possible_solicitation = isPossibleSolicitation(lead.details);
   lead.lead_page = attributionPath(body.lead_page);
   lead.intent_page = attributionPath(body.intent_page);
   lead.landing_page = attributionPath(body.landing_page);
