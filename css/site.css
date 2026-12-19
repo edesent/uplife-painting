@@ -559,3 +559,15 @@ main:has(> section[aria-label$=" project photos"]) .section--paper .h2{
   .burger{min-width:44px;min-height:44px}
 }
 @media(max-width:400px){.btn-row .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}.chips span{white-space:normal}.form__row{grid-template-columns:minmax(0,1fr)}}
+
+/* Conversion actions: direct call, text, and a primary free-estimate button. */
+@media(max-width:760px){
+  .callbar--three{grid-template-columns:1fr 1fr 1.6fr}
+  .callbar--three a{font-size:clamp(.7rem,3vw,.85rem);letter-spacing:0;padding-inline:6px;text-align:center;line-height:1.2}
+  .callbar--three a:nth-child(2){background:var(--navy-800);color:#fff}
+  .callbar--three a:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+  #free-estimate{scroll-margin-top:100px;scroll-margin-bottom:100px}
+}
+.project-estimate{margin-top:22px}
+.project-estimate p{margin-bottom:12px}
+
