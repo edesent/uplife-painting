@@ -4,8 +4,8 @@
   'use strict';
 
   /* ---- first-party estimate attribution and analytics-ready events ----
-     No tracking ID, query string, form values or personal details are sent to
-     analytics. Session-only source attribution is delivered with real leads. */
+     No form values or personal details are deliberately sent to analytics.
+     Session-only source attribution is delivered with real leads. */
   function publicPath() {
     var p = location.pathname.replace(/\/index(?:\.html)?$/, '/').replace(/\.html$/, '');
     return /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*\/?$/i.test(p) && !p.startsWith('//') ? p : 'unknown';
@@ -33,6 +33,90 @@
     return result;
   }
   var attribution = sessionAttribution();
+
+  /* Google Analytics: load one tag on the production domain, only with
+     permission. Never send estimate form contents to Analytics. */
+  var gaId = 'G-0Y83ME5N92';
+  var analyticsKey = 'uplife_analytics_choice_v1';
+  var analyticsActive = false;
+  var analyticsChoice = '';
+  var productionHost = /^(www\.)?uplifepainting\.com$/i.test(location.hostname);
+  try { analyticsChoice = localStorage.getItem(analyticsKey) || ''; } catch (err) {}
+  function startAnalytics() {
+    if (analyticsActive || !productionHost || navigator.globalPrivacyControl === true) return;
+    analyticsActive = true;
+    window['ga-disable-' + gaId] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage: 'granted', ad_storage: 'denied',
+      ad_user_data: 'denied', ad_personalization: 'denied'
+    });
+    window.gtag('js', new Date());
+    var page = publicPath();
+    var cleanUrl = location.origin + (page === 'unknown' ? '/' : page);
+    // Only known campaign labels, not arbitrary query strings.
+    var campaign = new URLSearchParams(location.search);
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (key) {
+      var value = safeLabel(campaign.get(key));
+      if (value && !/\d{7,}|@/.test(value)) {
+        cleanUrl += (cleanUrl.indexOf('?') < 0 ? '?' : '&') + key + '=' + encodeURIComponent(value);
+      }
+    });
+    var referrer = '';
+    try { if (document.referrer) referrer = new URL(document.referrer).origin; } catch (err) {}
+    window.gtag('config', gaId, {
+      page_location: cleanUrl, page_referrer: referrer,
+      allow_google_signals: false, allow_ad_personalization_signals: false
+    });
+    var tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+    document.head.appendChild(tag);
+  }
+  if (productionHost) {
+    var privacyFooter = document.querySelector('footer');
+    var notice = document.createElement('section');
+    notice.className = 'analytics-choice';
+    notice.setAttribute('aria-label', 'Analytics privacy choices');
+    notice.innerHTML = '<p>Help us improve our website by allowing optional Google Analytics cookies. We do not send your estimate form details to Analytics. <a href="/privacy">Privacy notice</a></p><div class="analytics-choice__actions"><button type="button" data-analytics-choice="allow">Allow analytics</button><button type="button" data-analytics-choice="decline">Decline</button></div>';
+    notice.hidden = !!analyticsChoice || navigator.globalPrivacyControl === true;
+    var header = document.querySelector('header');
+    if (header) header.insertAdjacentElement('afterend', notice);
+    else document.body.prepend(notice);
+    var privacyLink = document.createElement('p');
+    privacyLink.className = 'analytics-privacy-link';
+    privacyLink.innerHTML = '<a href="/privacy">Privacy notice</a> &middot; <button type="button">Analytics preferences</button>';
+    if (privacyFooter) privacyFooter.appendChild(privacyLink);
+    else document.body.appendChild(privacyLink);
+    privacyLink.querySelector('button').addEventListener('click', function () {
+      if (navigator.globalPrivacyControl === true) {
+        notice.querySelector('p').textContent = 'Analytics is disabled because your browser sends a Global Privacy Control signal.';
+        notice.querySelector('.analytics-choice__actions').hidden = true;
+      }
+      notice.hidden = false;
+      notice.scrollIntoView({block: 'center'});
+      var choiceButton = notice.querySelector('button');
+      if (navigator.globalPrivacyControl !== true) choiceButton.focus();
+    });
+    notice.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-analytics-choice]');
+      if (!button) return;
+      analyticsChoice = button.getAttribute('data-analytics-choice');
+      try { localStorage.setItem(analyticsKey, analyticsChoice); } catch (err) {}
+      notice.hidden = true;
+      if (analyticsChoice === 'allow') startAnalytics();
+      else {
+        window['ga-disable-' + gaId] = true;
+        if (analyticsActive && typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', {analytics_storage: 'denied'});
+          analyticsActive = false;
+          location.reload();
+        }
+      }
+    });
+    if (analyticsChoice === 'allow') startAnalytics();
+  }
   // Preserve the service/location page that prompted the estimate request.
   // Session-only; store a public page path, never contact details.
   var intentPage = '';
@@ -45,6 +129,7 @@
     try { sessionStorage.setItem('uplife_estimate_intent_v1', page); } catch (err) {}
   }
   function leadEvent(name, placement) {
+    if (!analyticsActive) return;
     try {
       var params = { lead_page: publicPath(), cta_placement: placement || 'form' };
       if (typeof window.gtag === 'function') window.gtag('event', name, params);
