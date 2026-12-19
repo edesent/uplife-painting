@@ -44,13 +44,13 @@
     intentPage = page;
     try { sessionStorage.setItem('uplife_estimate_intent_v1', page); } catch (err) {}
   }
-  function leadEvent(name) {
+  function leadEvent(name, placement) {
     try {
-      var params = { lead_page: publicPath() };
+      var params = { lead_page: publicPath(), cta_placement: placement || 'form' };
       if (typeof window.gtag === 'function') window.gtag('event', name, params);
       else {
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ event: name, lead_page: params.lead_page });
+        window.dataLayer.push({ event: name, lead_page: params.lead_page, cta_placement: params.cta_placement });
       }
     } catch (err) { /* Analytics must never interfere with contact actions. */ }
   }
@@ -58,8 +58,15 @@
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (/^tel:/i.test(href)) leadEvent('phone_click');
-    else if (/^sms:/i.test(href)) leadEvent('sms_click');
+    var placement = a.closest('.callbar') ? 'mobile_bar' :
+      a.closest('.header') ? 'header' :
+      a.closest('.hero__copy, .phead') ? 'hero' :
+      a.closest('[data-formwrap]') ? 'estimate_form' :
+      a.closest('.home-proof, .service-proof, .project-estimate') ? 'project_proof' :
+      a.closest('.home-reviews') ? 'reviews' :
+      a.closest('footer') ? 'footer' : 'page_body';
+    if (/^tel:/i.test(href)) leadEvent('phone_click', placement);
+    else if (/^sms:/i.test(href)) leadEvent('sms_click', placement);
     else {
       try {
         var url = new URL(href, location.href);
@@ -67,11 +74,28 @@
           // A homepage jump should not overwrite a more specific referring page.
           if (publicPath() !== '/' && publicPath() !== '/contact') rememberIntent(publicPath());
           else if (!intentPage) rememberIntent(publicPath());
-          leadEvent('estimate_click');
+          leadEvent('estimate_click', placement);
         }
-        if (url.hostname === 'calendar.app.google' || url.hostname === 'calendar.google.com') leadEvent('booking_click');
+        if (url.hostname === 'calendar.app.google' || url.hostname === 'calendar.google.com') leadEvent('booking_click', placement);
       } catch (err) {}
     }
+  });
+
+  /* ---- quick mobile contact: keep direct call, text and estimate options ---- */
+  document.querySelectorAll('.callbar').forEach(function (bar) {
+    var call = bar.querySelector('a[href^="tel:"]');
+    var estimate = bar.querySelector('a:not([href^="tel:"]):not([href^="sms:"])');
+    if (!call || !estimate) return;
+    call.textContent = 'Call';
+    var text = document.createElement('a');
+    text.href = 'sms:+15863563663';
+    text.textContent = 'Text';
+    bar.insertBefore(text, estimate);
+    estimate.href = publicPath() === '/' ? '#free-estimate' : '/#free-estimate';
+    estimate.removeAttribute('target');
+    estimate.removeAttribute('rel');
+    estimate.textContent = 'Free Estimate';
+    bar.classList.add('callbar--three');
   });
 
   /* ---- mobile nav ---- */
@@ -192,6 +216,10 @@
     var btn = form.querySelector('button[type="submit"]');
     var label = btn ? btn.textContent : '';
     var shown = Date.now();
+    var formStarted = false;
+    form.addEventListener('input', function () {
+      if (!formStarted) { formStarted = true; leadEvent('estimate_form_start', 'estimate_form'); }
+    });
 
     // Preselect a service only when the visitor arrived through an estimate
     // link from a known service page. The customer can always change it.
