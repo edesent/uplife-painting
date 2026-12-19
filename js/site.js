@@ -193,6 +193,31 @@
     var label = btn ? btn.textContent : '';
     var shown = Date.now();
 
+    // Preselect a service only when the visitor arrived through an estimate
+    // link from a known service page. The customer can always change it.
+    var serviceOptions = {
+      '/interior-painting': ['Interior painting'],
+      '/exterior-painting': ['Exterior painting'],
+      '/siding-painting': ['Siding & trim painting'],
+      '/exterior-trim': ['Siding & trim painting'],
+      '/interior-trim-crown-molding': ['Interior painting'],
+      '/drywall-repair': ['Drywall repair'],
+      '/drywall-installation-finishing': ['Drywall installation & finishing'],
+      '/power-washing': ['Power washing'],
+      '/commercial-painting': ['Commercial painting'],
+      '/cabinet-painting': ['Cabinet or specialty refinishing', 'Cabinet painting or refinishing'],
+      '/specialty-refinishing': ['Cabinet or specialty refinishing', 'Cabinet painting or refinishing']
+    };
+    var serviceField = form.querySelector('select[name="job"]');
+    var sourcePath = (intentPage || '').replace(/\/$/, '');
+    var suggested = Object.prototype.hasOwnProperty.call(serviceOptions, sourcePath) ? serviceOptions[sourcePath] : null;
+    if (serviceField && !serviceField.value && suggested) {
+      var match = Array.prototype.find.call(serviceField.options, function (option) {
+        return suggested.indexOf(option.value) !== -1;
+      });
+      if (match) serviceField.value = match.value;
+    }
+
     function fail(msg) {
       if (!errBox) return;
       errBox.querySelector('[data-error-msg]').textContent = msg;
