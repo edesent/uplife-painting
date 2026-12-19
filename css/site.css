@@ -571,3 +571,15 @@ main:has(> section[aria-label$=" project photos"]) .section--paper .h2{
 .project-estimate{margin-top:22px}
 .project-estimate p{margin-bottom:12px}
 
+/* Optional analytics consent: compact, in-flow and accessible. */
+.analytics-choice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 1120px)/2));background:#f5f3ec;color:#142b44;border-bottom:1px solid #ded7c7;font-size:.84rem;line-height:1.5;scroll-margin-top:100px}
+.analytics-choice[hidden],.analytics-choice [hidden]{display:none!important}
+.analytics-choice p{flex:1 1 280px;margin:0}
+.analytics-choice a{text-decoration:underline}
+.analytics-choice__actions{display:flex;flex-wrap:wrap;gap:8px}
+.analytics-choice__actions button,.analytics-privacy-link button{font:inherit;cursor:pointer}
+.analytics-choice__actions button{border:1px solid #142b44;border-radius:6px;background:#fff;color:#142b44;padding:8px 12px;min-height:40px}
+.analytics-choice__actions button:first-child{background:#142b44;color:#fff}
+.analytics-privacy-link{padding:10px 16px;text-align:center;font-size:.8rem;color:#fff;background:#061a30}
+.analytics-privacy-link a,.analytics-privacy-link button{color:inherit;text-decoration:underline}
+.analytics-privacy-link button{background:none;border:0;padding:4px}
