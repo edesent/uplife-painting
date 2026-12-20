@@ -302,6 +302,7 @@
     var label = btn ? btn.textContent : '';
     var shown = Date.now();
     var formStarted = false;
+    var sendingEstimate = false;
     form.addEventListener('input', function () {
       if (!formStarted) { formStarted = true; leadEvent('estimate_form_start', 'estimate_form'); }
     });
@@ -332,6 +333,7 @@
     }
 
     function fail(msg) {
+      leadEvent('estimate_form_error', 'estimate_form');
       if (!errBox) return;
       errBox.querySelector('[data-error-msg]').textContent = msg;
       errBox.hidden = false;
@@ -340,6 +342,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (sendingEstimate || wrap.classList.contains('is-sent')) return;
       if (!form.reportValidity()) return;
       if (errBox) errBox.hidden = true;
 
@@ -352,6 +355,8 @@
       data.traffic_source = attribution.traffic_source;
       data.traffic_medium = attribution.traffic_medium;
 
+      sendingEstimate = true;
+      form.setAttribute('aria-busy', 'true');
       if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
 
       fetch('/api/estimate', {
@@ -382,6 +387,8 @@
       }).catch(function () {
         fail('Sorry, that did not go through \u2014 you may be offline. Please call or text 586-356-3663.');
       }).then(function () {
+        sendingEstimate = false;
+        form.removeAttribute('aria-busy');
         if (btn) { btn.disabled = false; btn.textContent = label; }
       });
     });
