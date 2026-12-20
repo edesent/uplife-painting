@@ -382,7 +382,8 @@ main .card__body p strong,main .lead strong,main .cta p strong{font-weight:700}
         var manuallyPaused=false;
         function fallback(){layer.classList.remove('is-playing');toggle.hidden=true;}
         function start(){
-          if(reduced.matches || (navigator.connection && navigator.connection.saveData)) return;
+          var connection=navigator.connection;
+          if(reduced.matches || (connection && (connection.saveData || /^(slow-2g|2g|3g)$/.test(connection.effectiveType || '')))) return;
           video.muted=true;
           if(!video.getAttribute('src')) video.src=video.dataset.src;
           var attempt=video.play();
@@ -411,8 +412,15 @@ main .card__body p strong,main .lead strong,main .cta p strong{font-weight:700}
           visibilityObserver.observe(layer);
         }
         document.addEventListener('visibilitychange',syncPlayback);
-        if(ready) syncPlayback();
-        else window.addEventListener('load',function(){ready=true;syncPlayback();},{once:true});
+        // Let the estimate form, heading and primary photo paint before downloading the decorative movie.
+        function schedulePlayback(){
+          function afterFirstPaint(){ready=true;syncPlayback();}
+          ready=false;
+          if('requestIdleCallback' in window) window.requestIdleCallback(afterFirstPaint,{timeout:2500});
+          else window.setTimeout(afterFirstPaint,1000);
+        }
+        if(ready) schedulePlayback();
+        else window.addEventListener('load',schedulePlayback,{once:true});
       }());
     </script>
     <div class="hero__grid">
