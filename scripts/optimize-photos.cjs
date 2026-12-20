@@ -13,7 +13,23 @@ const photos = [
   "images/gallery/front-siding-after.jpg",
   "images/gallery/front-siding-before.jpg",
   "images/gallery/side-siding-after.jpg",
-  "images/gallery/side-siding-before.jpg"
+  "images/gallery/side-siding-before.jpg",
+  "images/gallery/bathroom-vanity-before.jpg",
+  "images/gallery/bathroom-vanity-after.jpg",
+  "images/gallery/bathroom-window-before.jpg",
+  "images/gallery/bathroom-window-after.jpg",
+  "images/gallery/exterior-trim-after.jpg",
+  "images/exterior-after-garage.jpg",
+  "images/exterior-after-black-siding-rear.jpg",
+  "images/exterior-after-rear.jpg",
+  "images/exterior-trim-charcoal-finish.jpg",
+  "images/pressure-washing-brick-home.jpg",
+  "images/ranch-after-entry.jpg",
+  "images/ranch-during-masked.jpg",
+  "images/specialty-deck-boards.jpg",
+  "images/specialty-deck-front.jpg",
+  "images/specialty-deck-side.jpg",
+  "interior-trim-spray-painting.jpg"
 ];
 async function run() {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'uplife-photo-'));
